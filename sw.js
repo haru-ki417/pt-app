@@ -1,9 +1,9 @@
 // オフラインで使うためのサービスワーカー
 // まず保存してある版を表示し、つながっていれば裏で最新版を取りに行く（次に開いたときに新しい版になる）
 // 問題を更新したら CACHE の番号を上げる（v1 → v2）
-const CACHE = "ptkokushi-v3";
+const CACHE = "ptkokushi-v4";
 const FILES = [
-  "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
+  "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2",
   "./js/topics.js", "./js/tables.js", "./js/figures.js", "./js/drills.js",
   "./js/q_base1.js", "./js/q_base2.js", "./js/q_pt.js", "./js/q_case.js", "./js/q_add_anat.js", "./js/q_add_phys.js", "./js/q_add_kine.js", "./js/q_add_misc.js", "./js/q_add_clin1.js", "./js/q_add_clin2.js", "./js/q_add_evtx.js", "./js/q_add_pt2.js", "./js/q_case2.js", "./js/q_case3.js", "./js/q_add_final.js", "./js/q_add_two.js", "./js/q_fig.js", "./js/app.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"

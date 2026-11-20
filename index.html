@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>理学療法士国家試験 スマホ演習</title>
 <meta name="description" content="理学療法士国家試験の対策アプリ。専門基礎・理学療法・実地問題、暗記ドリル、本番形式の模擬試験、間隔反復の復習。">
-<meta name="theme-color" content="#1f7a6d">
+<meta name="theme-color" content="#eaf0ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1816" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,13 +19,13 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>理学療法士国家試験 スマホ演習</h1>
-  <div class="tabs">
-    <button class="tab on" data-v="home">学習</button>
-    <button class="tab" data-v="topics">範囲</button>
-    <button class="tab" data-v="mockhome">模試</button>
-    <button class="tab" data-v="memo">暗記表</button>
-  </div>
+  <header class="appbar"><span class="brand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0" /><path d="M12 18 17 10" /><circle cx="12" cy="18" r="1.6"/></svg></span><h1>理学療法士国家試験 スマホ演習</h1></header>
+  <nav class="tabs" aria-label="画面の切り替え">
+    <button class="tab on" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17 16 10"/></svg><span>学習</span></button>
+    <button class="tab" data-v="topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>範囲</span></button>
+    <button class="tab" data-v="mockhome"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M10 3h4"/></svg><span>模試</span></button>
+    <button class="tab" data-v="memo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M8.5 12h7M8.5 16h5"/></svg><span>暗記表</span></button>
+  </nav>
   <div id="home"></div>
   <div id="topics" class="hide"></div>
   <div id="topic" class="hide"></div>

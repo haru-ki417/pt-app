@@ -104,49 +104,72 @@ function topicInfo(t){
 function dailyPlan(){
   const L=lists({}),un=cntUn(L),left=daysLeft(),span=Math.max(1,left-30),due=dueList().length;
   const fresh=un?Math.min(un,60,Math.max(15,Math.ceil(un/span))):0;
-  return {un,left,fresh,due,target:fresh+due,done:S.day[today()]||0};
+  const dueT=Math.min(due,40);return {un,left,fresh,due:dueT,dueAll:due,target:fresh+dueT,done:S.day[today()]||0};
 }
 
 // ---------- 学習（ホーム） ----------
+// 推定得点を角度計（ゴニオメーター）の目盛りで見せる。左端0点・右端280点、琥珀色の印が合格ライン
+function dialSvg(score,line,max){
+  const cx=170,cy=182,r=138,ang=v=>Math.PI*(1-v/max),P=(v,rr)=>[cx+rr*Math.cos(ang(v)),cy-rr*Math.sin(ang(v))];
+  let s=`<svg viewBox="0 0 340 204" role="img" aria-label="推定得点の目盛り"><path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy}" class="g-arc"/>`;
+  if(score!==undefined){const [x,y]=P(Math.min(score,max),r);s+=`<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" class="g-fill ${score>=line?"pass":""}"/>`;}
+  for(let v=0;v<=max;v+=10){const major=v%40===0,[x1,y1]=P(v,r-6),[x2,y2]=P(v,r-(major?24:14));
+    s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${major?"g-major":"g-tick"}"/>`;
+    if(major){const [tx,ty]=P(v,r+20);s+=`<text x="${tx.toFixed(1)}" y="${(ty+(v===0||v===max?-4:5)).toFixed(1)}" class="g-lab" text-anchor="middle">${v}</text>`;}}
+  const [px,py]=P(line,r+7),[qx,qy]=P(line,r-30);
+  s+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" class="g-pass"/>`;
+  const [lx,ly]=P(line,r-48);s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" class="g-passlab" text-anchor="middle">合格 ${line}</text>`;
+  s+=`<line x1="${cx-r-8}" y1="${cy}" x2="${cx+r+8}" y2="${cy}" class="g-base"/>`;
+  if(score!==undefined){const [ax,ay]=P(Math.min(score,max),r-4);s+=`<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" class="g-arm" style="--sw:-${(Math.min(score,max)/max*180).toFixed(1)}deg"/>`;}
+  s+=`<circle cx="${cx}" cy="${cy}" r="9" class="g-pivot"/><circle cx="${cx}" cy="${cy}" r="3" class="g-pin"/></svg>`;
+  return s;
+}
+const MENU=[["review","今日の復習","間違えた・復習日が来た問題"],["mock","模擬試験","本番形式100問・ハーフ50問"],["fig","図の問題10問","心電図・グラフ・模式図"],["jit","実地（症例）10問","1問3点の症例問題"],["weak","苦手な問題10問","正答率の低い問題から"],["mix","ミックス10問","全範囲から"],["base","専門基礎10問","解剖・生理・運動学・臨床医学など"],["pt","理学療法10問","評価・治療・疾患別"],["drill","暗記ドリル10問","筋・ROM・反射・計算"]];
 function home(){
-  const e=estimate(),cv=coverage(),p=dailyPlan(),LT=lineTotal(MAXP),LJ=lineJ(JITCHI_PER*2*3);
-  const leftTxt=p.left>0?`あと <b>${p.left}</b> 日`:p.left===0?"<b>今日が試験日</b>":"試験日を過ぎています";
-  let h=`<div class="card count"><div><div class="small">${examName()}</div><div class="cd">${leftTxt}</div><div class="small">${examDate().replace(/-/g,"/")}　<button class="link inline" onclick="go('settings')">変更</button></div></div></div>
-  <div class="card"><div class="score-row"><div><div class="small">推定得点（目安）</div>
-   ${e.score!==undefined?`<div class="big-num ${e.score>=LT&&e.jit>=LJ?"ok":"ng"}">${e.score}<small>/${MAXP}</small></div>`:`<div class="big-num muted">—</div><div class="small">あと ${e.need} 問ほど各分野を解くと表示</div>`}</div>
-   <div><div class="small">合格ライン</div><div class="big-num">${LT}<small>点</small></div><div class="small">実地 ${LJ}点</div></div>
-   <div><div class="small">網羅率</div><div class="big-num">${Math.round(cv.a/cv.n*100)}<small>%</small></div></div></div>
-   ${e.score!==undefined?`<p class="small" style="margin:0 0 6px">うち実地 ${e.jit} / ${JITCHI_PER*6}点（基準 ${LJ}点）${e.score>=LT&&e.jit>=LJ?"　<span class='badge s3'>合格圏</span>":"　<span class='badge s1'>あと "+Math.max(LT-e.score,0)+"点</span>"}</p>`:""}
-   <div class="bar"><i style="width:${cv.a/cv.n*100}%"></i></div>
-   <p class="small" style="margin:0">問題 ${Q.length}問・表のドリル ${GENS.length}種のうち ${cv.a} を解いた</p></div>
-  <div class="card"><div class="meta"><span><b>今日の目標</b>　新しい問題 ${p.fresh}問＋復習 ${p.due}問</span><span>${p.done} / ${p.target||"—"}</span></div>
-   <div class="bar"><i style="width:${p.target?Math.min(100,p.done/p.target*100):100}%"></i></div>
+  const e=estimate(),cv=coverage(),p=dailyPlan(),LT=lineTotal(MAXP),LJ=lineJ(JITCHI_PER*2*3),has=e.score!==undefined,pass=has&&e.score>=LT&&e.jit>=LJ,lm=S.mock[S.mock.length-1];
+  const leftTxt=p.left>0?`あと<b class="num">${p.left}</b>日`:p.left===0?"今日が試験日":"試験日を過ぎています";
+  const status=!has?`各分野をあと ${e.need} 問ほど解くと、推定得点が出ます`:pass?`合格ラインより <b class="num">${e.score-LT}</b> 点上`:e.score>=LT?`総得点は合格ライン以上、実地があと <b class="num">${LJ-e.jit}</b> 点`:`合格ラインまで あと <b class="num">${LT-e.score}</b> 点`;
+  const act={review:`start({mode:'review'})`,mock:`go('mockhome')`,fig:`start({mode:'fig',n:10})`,jit:`start({mode:'k',x:1,n:10})`,weak:`start({mode:'weak',n:10})`,mix:`start({mode:'mix',n:10})`,base:`start({mode:'k',kind:'base',n:10})`,pt:`start({mode:'k',kind:'pt',n:10})`,drill:`start({mode:'g',n:10})`};
+  let h=`<section class="hero count">
+   <div class="hero-top"><span>${examName()}</span><span class="date num">${examDate().replace(/-/g,"/")}</span></div>
+   <div class="days">${leftTxt}</div>
+   <div class="gonio ${pass?"is-pass":""}">${dialSvg(has?e.score:undefined,LT,MAXP)}</div>
+   <div class="readout"><span class="score-now num">${has?e.score:"—"}</span><span class="score-of">推定得点 / ${MAXP}点</span></div>
+   <p class="status ${pass?"ok":""}">${status}</p>
+   <dl class="stats"><div><dt>実地（推定）</dt><dd class="num">${has?e.jit:"—"}<small>/120</small></dd><dd class="sm">基準 ${LJ}点</dd></div>
+    <div><dt>網羅率</dt><dd class="num">${Math.round(cv.a/cv.n*100)}<small>%</small></dd><dd class="sm">${cv.a} / ${cv.n}</dd></div>
+    <div><dt>直近の模試</dt><dd class="num">${lm?Math.round(lm.s/lm.max*100):"—"}<small>${lm?"%":""}</small></dd><dd class="sm">${lm?(lm.pass?"合格基準に到達":"合格基準 60%"):"まだ受けていません"}</dd></div></dl>
+   <button class="link inline" onclick="go('settings')">試験日を変更</button>
+  </section>
+  <section class="today">
+   <div class="sec-h"><h2>今日の学習</h2><span class="num">${p.done}<small> / ${p.target||"—"}</small></span></div>
+   <div class="track"><i style="width:${p.target?Math.min(100,p.done/p.target*100):100}%"></i></div>
+   <p class="hint">新しい問題 ${p.fresh}問と、復習 ${p.due}問。試験の1か月前までに全問を1周するペースです。</p>
    <button class="big" onclick="start({mode:'daily'})" ${p.target?"":"disabled"}>今日の学習を始める</button>
-   <p class="small" style="margin:0">試験の1か月前までに全問を1周するペースで新しい問題を出し、間違えた問題は翌日、正解した問題は1・3・7・14・30日後にもう一度出します。</p></div>
-  <div class="card"><p class="small" style="margin:0 0 8px">練習する</p>
-   <div class="row"><button class="big sec" onclick="start({mode:'review'})" ${p.due?"":"disabled"}>今日の復習 ${p.due}</button><button class="big sec" onclick="go('mockhome')">模擬試験</button></div>
-   <button class="big" onclick="start({mode:'mix',n:10})">ミックス10問</button>
-   <div class="row"><button class="big sec" onclick="start({mode:'k',kind:'base',n:10})">専門基礎10問</button><button class="big sec" onclick="start({mode:'k',kind:'pt',n:10})">理学療法10問</button></div>
-   <div class="row"><button class="big sec" onclick="start({mode:'k',x:1,n:10})">実地（症例）10問</button><button class="big sec" onclick="start({mode:'g',n:10})">暗記ドリル10問</button></div>
-   <div class="row"><button class="big sec" onclick="start({mode:'fig',n:10})">図の問題10問</button><button class="big sec" onclick="start({mode:'weak',n:10})">苦手な問題10問</button></div>
-   <div class="row">${filterBtns({},"big sec cnt")}</div></div>`;
+  </section>
+  <section class="menu"><div class="sec-h"><h2>練習する</h2></div><div class="list">
+   ${MENU.map(([k,lab,sub])=>`<button class="li" onclick="${act[k]}" ${k==="review"&&!p.dueAll?"disabled":""}><span class="li-t">${lab}<small>${sub}</small></span>${k==="review"?`<span class="li-n num">${p.dueAll}</span>`:""}</button>`).join("")}
+   </div><div class="seg3">${filterBtns({},"big sec cnt")}</div></section>`;
   ["base","pt"].forEach(kind=>{
-    h+=`<p class="small" style="margin:14px 2px 8px"><b>${kind==="base"?"専門基礎（PT・OT共通）":"理学療法"}</b>（％は正答率）</p>`;
+    h+=`<section class="fields"><div class="sec-h"><h2>${kind==="base"?"専門基礎":"理学療法"}</h2><span class="hint">${kind==="base"?"PT・OT共通の科目":"評価・治療・疾患別"}</span></div>`;
     FIELDS.filter(f=>f.kind===kind).forEach(f=>{
       let a=0,b=0;Q.filter(q=>q.f===f.id).forEach(q=>{const s=S.st[q.id];if(s){a+=s[0];b+=s[1];}});
-      const nk=Q.filter(q=>q.f===f.id).length,ng=GENS.filter(g=>TOPIC[g.t].f===f.id);let ga=0,gb=0;ng.forEach(g=>{const s=S.gp[g.k];if(s){ga+=s[0];gb+=s[1];}});
-      h+=`<div class="fbox"><div class="fname">${f.name}<small>${f.sub}</small></div><div class="row">
-      <button class="fbtn" onclick="start({mode:'k',fid:'${f.id}',n:10})">問題 ${nk}問<b>${pc(a,b)}</b></button>
+      const K=Q.filter(q=>q.f===f.id),seen=K.filter(q=>S.st[q.id]).length,nk=K.length,ng=GENS.filter(g=>TOPIC[g.t].f===f.id);let ga=0,gb=0;ng.forEach(g=>{const s=S.gp[g.k];if(s){ga+=s[0];gb+=s[1];}});
+      const acc=b?Math.round(a/b*100):null;
+      h+=`<div class="fbox"><div class="frow"><div class="fname">${f.name}<small>${f.sub}</small></div><div class="facc ${acc===null?"":acc>=70?"good":"low"}"><span class="num">${acc===null?"—":acc}</span>${acc===null?"":"<small>%</small>"}</div></div>
+      <div class="fmeter" title="解いた問題の割合"><i style="width:${seen/nk*100}%"></i></div>
+      <div class="row fbtns"><button class="fbtn" onclick="start({mode:'k',fid:'${f.id}',n:10})">問題 ${nk}問<b>${pc(a,b)}</b></button>
       ${ng.length?`<button class="fbtn" onclick="start({mode:'g',fid:'${f.id}',n:10})">ドリル ${ng.length}種<b>${pc(ga,gb)}</b></button>`:""}</div>
       <div class="row chips">${filterBtns({fid:f.id},"chip")}</div></div>`;
     });
+    h+=`</section>`;
   });
-  h+=`<div class="card" style="margin-top:14px"><p style="margin:0 0 6px"><b>使い方</b></p>
-   <p class="small" style="margin:0 0 4px">① 毎日「今日の学習を始める」を押す（新しい問題と復習が自動で出ます）。</p>
-   <p class="small" style="margin:0 0 4px">② 週に1回は模擬試験（本番と同じ100問・2時間40分）で時間配分を練習する。</p>
-   <p class="small" style="margin:0 0 4px">③「範囲」で「要復習」「未着手」の項目をなくす。要点を読んでから10問。</p>
-   <p class="small" style="margin:0">④ 推定得点が合格ラインを安定して超えたら、過去問（厚生労働省が公開）でも確認する。</p></div>
-  <button class="link" onclick="go('settings')">設定・記録の引き継ぎ</button>`;
+  h+=`<section class="howto"><div class="sec-h"><h2>使い方</h2></div><ol>
+   <li>毎日「今日の学習を始める」を押す。新しい問題と復習が自動で出ます。</li>
+   <li>週に1回は模擬試験（本番と同じ100問・2時間40分）で時間配分を練習する。</li>
+   <li>「範囲」で「要復習」「未着手」の項目をなくす。要点を読んでから10問。</li>
+   <li>推定得点が合格ラインを安定して超えたら、厚生労働省が公開している過去問でも確かめる。</li></ol>
+   <button class="link" onclick="go('settings')">設定・記録の引き継ぎ</button></section>`;
   $("home").innerHTML=h;
 }
 
@@ -280,7 +303,7 @@ function mockHome(){
   ${c?`<button class="big" onclick="mockResume()">続きから（${MOCKS[c.type].name}・残り ${fmtTime(c.start+c.ms-Date.now())}）</button><button class="big sec" id="mnew">破棄して新しく始める</button>`:
   `<button class="big" onclick="mockStart('full')">本番形式 100問・2時間40分</button><button class="big sec" onclick="mockStart('half')">ハーフ 50問・80分</button>`}</div>`;
   if(H.length){
-    h+=`<div class="card"><p class="small" style="margin:0 0 6px">これまでの成績（得点率）</p><div class="trend">${S.mock.slice(-12).map(m=>`<i class="${m.pass?"ok":"ng"}" style="height:${Math.max(4,Math.round(m.s/m.max*100))}%"></i>`).join("")}<span class="line60" style="bottom:${Math.round(EXAM.passTotal*100)}%"></span></div>
+    h+=`<div class="card"><p class="small" style="margin:0 0 6px">これまでの成績（得点率）</p><div class="trend">${S.mock.slice(-12).map(m=>`<i class="${m.pass?"ok":"ng"}" style="height:${Math.max(4,Math.round(m.s/m.max*100))}%"></i>`).join("")}<span class="line60" style="bottom:${Math.round(EXAM.passTotal*100)}%" title="合格ライン"></span></div>
     ${tblHtml(["日付","形式","得点","実地",""],H.slice(0,15).map(m=>[new Date(m.d).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),MOCKS[m.type]?MOCKS[m.type].name:"",`<b>${m.s}</b>/${m.max}`,`${m.js}/${m.jmax}`,m.pass?`<span class="badge s3">合格圏</span>`:`<span class="badge s1">不足</span>`]))}</div>`;
   }
   $("mockhome").innerHTML=h;
@@ -415,6 +438,7 @@ function go(v){
   if(v!=="mock")clearInterval(timer);
   if(v==="home")home();if(v==="topics")topics();if(v==="mockhome")mockHome();if(v==="memo")memo();if(v==="settings")settings();
   VIEWS.forEach(x=>$(x).classList.toggle("hide",x!==v));
+  document.body.classList.toggle("exam",v==="mock"&&!!S.cur);
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===TABOF[v]));
   window.scrollTo(0,0);
 }
