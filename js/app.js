@@ -8,6 +8,8 @@ try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)||{};}catch(e){}
 // mk: チェックした問題／log: 直近の解答 [分野, 正誤, 実地なら1]／mock: 模試の記録／cur: 途中の模試／day: 日ごとの解答数／exam: 試験日
 function initS(){["st","gp","tp","srs","gl","mk","day"].forEach(k=>S[k]=S[k]||{});["log","mock"].forEach(k=>S[k]=S[k]||[]);}
 initS();
+// 記録をブラウザーに消されにくくする（対応しているブラウザーだけ。断られても今までどおり動く）
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const dayNo=d=>Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);
 const today=()=>dayNo(new Date());
@@ -416,18 +418,34 @@ function settings(){
    <p class="small" style="margin:0 0 8px">残り日数と「今日の目標」の計算に使います。初期値は ${EXAM.name}（${EXAM.date.replace(/-/g,"/")}）。</p>
    <input type="date" id="exd" value="${examDate()}"><div class="row" style="margin-top:8px"><button class="big sec" id="exs">保存</button><button class="big sec" id="exr">初期値に戻す</button></div></div>
   <div class="card"><p style="margin:0 0 6px"><b>記録の引き継ぎ（機種変更・別のブラウザーへ）</b></p>
-   <p class="small" style="margin:0 0 8px">成績はこの端末の中にだけ保存されています。下の「コードを作る」で出た文字列をコピーし、新しい端末のこの画面で貼り付けて「読み込む」を押すと、記録を移せます。</p>
+   <p class="small" style="margin:0 0 8px">成績はこの端末の中にだけ保存されています。下の「コードを作る」で出た文字列をコピーし、新しい端末のこの画面で貼り付けて「読み込む」を押すと、記録を移せます。「ファイルに保存」で控えをファイルとして残しておくこともできます（ファイルを開いて中身を貼り付ければ読み込めます）。</p>
    <button class="big sec" id="bk">コードを作る</button>
-   <textarea id="bkt" rows="4" placeholder="ここにコードが出ます／新しい端末ではここに貼り付け"></textarea>
-   <div class="row"><button class="big sec" id="cp">コピー</button><button class="big sec" id="rd">読み込む</button></div><p class="small" id="bkm" style="margin:4px 0 0"></p></div>
+   <textarea id="bkt" rows="4" placeholder="ここにコードが出ます／新しい端末ではここに貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+   <div class="row"><button class="big sec" id="cp">コピー</button><button class="big sec" id="fl">ファイルに保存</button></div>
+   <button class="big sec" id="rd">読み込む</button><p class="small" id="bkm" style="margin:4px 0 0"></p></div>
   <div class="card"><p style="margin:0 0 6px"><b>成績のリセット</b></p><p class="small" style="margin:0 0 8px">解いた問題 ${st}問、模試 ${S.mock.length}回分の記録をすべて消します。</p>
    <button class="big sec" id="rs">すべての記録を消す</button></div>
   <p class="small">このアプリの問題はすべて学習用に作ったオリジナルです。厚生労働省・試験の実施機関とは関係ありません。合格を保証するものではないので、厚生労働省が公開している過去問と組み合わせて使ってください。</p>`;
   $("exs").onclick=()=>{const v=$("exd").value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){S.exam=v===EXAM.date?undefined:v;save();go("home");}};
   $("exr").onclick=()=>{delete S.exam;save();settings();};
-  $("bk").onclick=()=>{$("bkt").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$("bkm").textContent="コードを作りました。コピーして新しい端末へ。";};
-  $("cp").onclick=()=>{const t=$("bkt");t.select();try{navigator.clipboard.writeText(t.value).then(()=>$("bkm").textContent="コピーしました。",()=>document.execCommand("copy"));}catch(e){document.execCommand("copy");}};
-  $("rd").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkt").value.trim()))));if(typeof o!=="object"||!o.st)throw 0;S=o;initS();save();$("bkm").textContent="読み込みました。";}catch(e){$("bkm").textContent="コードを読み込めませんでした。全部コピーできているか確かめてください。";}};
+  const msg=t=>$("bkm").textContent=t,rd=$("rd"),disarm=()=>{delete rd.dataset.arm;rd.textContent="読み込む";};
+  const solved=o=>Object.keys(o.st||{}).length,mocks=o=>(o.mock||[]).length;
+  $("bkt").oninput=disarm;
+  $("bk").onclick=()=>{$("bkt").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));disarm();msg(`コードを作りました（解いた問題 ${solved(S)}問・模試 ${mocks(S)}回）。全部コピーして新しい端末へ。`);};
+  $("cp").onclick=()=>{const t=$("bkt");if(!t.value){msg("先に「コードを作る」を押してください。");return;}t.select();const done=()=>msg("コピーしました。");try{navigator.clipboard.writeText(t.value).then(done,()=>{document.execCommand("copy");done();});}catch(e){document.execCommand("copy");done();}};
+  $("fl").onclick=()=>{
+    if(!$("bkt").value)$("bkt").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    const d=new Date(),name=`pt-kokushi-record-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.txt`;
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("bkt").value],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg(`${name} を保存しました（保存できない環境では「コピー」を使ってください）。`);}
+    catch(e){msg("この環境ではファイルに保存できません。「コピー」を使ってください。");}
+  };
+  rd.onclick=()=>{
+    let o;try{o=JSON.parse(decodeURIComponent(escape(atob($("bkt").value.replace(/\s+/g,"")))));if(!o||typeof o!=="object"||!o.st||typeof o.st!=="object")throw 0;}
+    catch(e){disarm();msg("コードを読み込めませんでした。全部コピーできているか確かめてください。");return;}
+    if(!rd.dataset.arm){rd.dataset.arm=1;rd.textContent="もう一度押すと読み込みます";
+      msg(`このコードの記録（解いた問題 ${solved(o)}問・模試 ${mocks(o)}回）で、この端末の今の記録（${solved(S)}問・${mocks(S)}回）を置き換えます。`);return;}
+    S=o;initS();save();disarm();msg("読み込みました。");
+  };
   $("rs").onclick=function(){if(this.dataset.arm){S={};initS();save();go("home");}else{this.dataset.arm=1;this.textContent="もう一度押すとすべて消します";}};
 }
 

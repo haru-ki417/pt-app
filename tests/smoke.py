@@ -163,8 +163,16 @@ with sync_playwright() as p:
     page.click("#rs"); page.click("#rs")
     check(page.evaluate("Object.keys(S.st).length") == 0, "記録をリセットできる")
     page.click("#home >> text=設定・記録の引き継ぎ")
+    page.fill("#bkt", "こわれたコード"); page.click("#rd")
+    check("読み込めませんでした" in page.inner_text("#bkm"), "こわれたコードは読み込まない")
     page.fill("#bkt", code); page.click("#rd")
+    check(page.evaluate("Object.keys(S.st).length") == 0, "1 回押しただけでは記録を置き換えない")
+    check(f"{before}問" in page.inner_text("#bkm"), "読み込む前にコードの記録の件数を見せる")
+    page.click("#rd")
     check(page.evaluate("Object.keys(S.st).length") == before, "コードを貼ると記録が戻る")
+    with page.expect_download() as dl:
+        page.click("#fl")
+    check(dl.value.suggested_filename.startswith("pt-kokushi-record-"), "記録をファイルに保存できる")
     check(page.evaluate("JSON.parse(localStorage.getItem('ptkokushi_v1')).exam") == "2028-02-20", "試験日も引き継がれる")
 
     ctx.set_offline(True)
