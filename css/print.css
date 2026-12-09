@@ -158,6 +158,15 @@ ol.steps li{display:grid;grid-template-columns:8.5em 1fr auto;min-height:24px;al
 .gb.life{border-radius:6px 0 0 6px}
 .gb.life::after{content:"";position:absolute;right:-9px;top:-3px;border-left:10px solid var(--bar);border-top:9px solid transparent;border-bottom:9px solid transparent}
 
+/* アプリと同じ形 */
+.app td{font-size:12px}
+.app td .num{font-size:14px}
+.app small.nv2{font-size:10.5px;font-weight:400}
+.sheet.app .blk{margin-bottom:14px}
+.sheet.app .blk:has(table.long){break-inside:auto}   /* 1ページに入らない長い表（筋）だけ、行の切れ目でページをまたぐ。見出し行はくり返す */
+.pt thead{display:table-header-group}
+.sh{break-inside:avoid}
+
 /* 基準値 */
 col.c-item{width:30%}
 .lab td{font-size:12.5px}

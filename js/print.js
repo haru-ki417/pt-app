@@ -6,7 +6,7 @@ const SHEETS = [
   ["rom", "関節可動域（ROM）"], ["mus", "筋と支配神経"], ["seg", "反射とキーマッスル（髄節）"],
   ["cn", "脳神経"], ["pn", "末梢神経の障害"], ["dev", "運動発達と反射"], ["lab", "成人の基準値"]
 ];
-let P = { mode: "plain", chk: true, off: [] };
+let P = { mode: "plain", chk: true, off: [], form: "study" };   // form：study＝覚えやすい形／app＝アプリと同じ形
 try { Object.assign(P, JSON.parse(localStorage.getItem(PKEY) || "{}")); } catch (e) {}
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
 
@@ -213,12 +213,61 @@ function sheetLab() {
 
 const BUILD = { rom: sheetRom, mus: sheetMus, seg: sheetSeg, cn: sheetCn, pn: sheetPn, dev: sheetDev, lab: sheetLab };
 
+// ---------- アプリと同じ形 ----------
+// アプリの「暗記表」タブ（app.js の memo()）と同じ表の組み方で印刷する。答えの見せ方とチェック欄はこちらでも使える
+const APP_NAME = { rom: "ROM", mus: "筋", seg: "反射・髄節", cn: "脳神経", pn: "末梢神経", dev: "発達", lab: "基準値" };
+const headApp = (k, sub) => `<header class="sh"><p class="sh-app">理学療法士国家試験 暗記表（アプリと同じ形）</p><h2>${APP_NAME[k]}</h2>${sub ? `<p class="sh-sub">${sub}</p>` : ""}</header>`;
+function tblApp(cols, widths, rows) {
+  return `<table class="pt app${rows.length > 24 ? " long" : ""}"><colgroup>${widths.map(w => w ? `<col style="width:${w}">` : "<col>").join("")}${CKC}</colgroup>
+    <thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}${CKH}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}${CK}</tr>`).join("")}</tbody></table>`;
+}
+const APP_BUILD = {
+  rom() {
+    let h = headApp("rom", "日本整形外科学会・日本リハビリテーション医学会「関節可動域表示ならびに測定法」（2022年改訂）の参考可動域");
+    [...new Set(ROM.map(r => r[0]))].forEach(p => {
+      h += `<div class="blk"><h3>${p}</h3>${tblApp(["運動", "参考可動域", "基本軸", "移動軸"], ["22%", "13%", "", ""],
+        ROM.filter(r => r[0] === p).map(r => [r[1], A(`<span class="num">${r[2]}</span>°`), A(r[3]), A(r[4])]))}</div>`;
+    });
+    return h;
+  },
+  mus() {
+    let h = headApp("mus", "");
+    [["ue", "上肢"], ["le", "下肢"], ["tr", "体幹"]].forEach(([r, n]) => {
+      h += `<div class="blk"><h3>${n}</h3>${tblApp(["筋", "支配神経", "主な作用"], ["22%", "24%", ""],
+        MUSCLES.filter(m => m.r === r).map(m => [m.n, A(m.nv + (m.nv2 ? `<small class="nv2">（${m.nv2.join("・")}）</small>` : "")), A(m.act.join("・"))]))}</div>`;
+    });
+    return h;
+  },
+  seg() {
+    return headApp("seg", "") +
+      `<div class="blk"><h3>反射</h3>${tblApp(["反射", "髄節", "神経", "種類"], ["28%", "22%", "", "18%"], REFLEX.map(r => [r[0], A(r[1]), A(r[2]), r[3]]))}</div>
+       <div class="blk"><h3>脊髄損傷のキーマッスル（ISNCSCI）</h3>${tblApp(["髄節", "キーマッスル"], ["16%", ""], KEYM.map(k => [`<span class="num">${k[0]}</span>`, A(k[1])]))}</div>`;
+  },
+  cn() {
+    return headApp("cn", "") + `<div class="blk"><h3>脳神経のはたらき</h3>${tblApp(["脳神経", "はたらき"], ["24%", ""],
+      CN.map((c, i) => [c, A(CN_FN.filter(x => x[1] === i).map(x => x[0]).join("、"))]))}
+      <p class="foot">核の位置：Ⅲ・Ⅳ 中脳、Ⅴ〜Ⅷ 橋、Ⅸ〜Ⅻ 延髄（Ⅰ・Ⅱは脳幹に入らない）。</p></div>`;
+  },
+  pn() {
+    return headApp("pn", "") + `<div class="blk"><h3>末梢神経の障害と所見</h3>${tblApp(["所見", "神経"], ["", "30%"], PN_SIGN.map(r => [r[0], A(r[1])]))}</div>`;
+  },
+  dev() {
+    return headApp("dev", "") +
+      `<div class="blk"><h3>粗大運動の発達の目安</h3>${tblApp(["できること", "時期"], ["", "34%"], DEV.map(d => [d[0], A(d[1])]))}</div>
+       <div class="blk"><h3>反射・反応</h3>${tblApp(["反射・反応", "出現〜消失の目安"], ["", "40%"], DEV_RF.map(r => [r[0], A(r[5])]))}<p class="foot">時期は教科書により少し異なる。</p></div>`;
+  },
+  lab() {
+    return headApp("lab", "") + `<div class="blk"><h3>成人の基準値・判定の目安</h3>${tblApp(["項目", "目安"], ["30%", ""], LAB.map(r => [r[0], A(r[1])]))}
+      <p class="foot">施設・学会により基準は少し異なる。</p></div>`;
+  }
+};
+
 function render() {
   setChk(P.chk);
   document.body.className = `m-${P.mode}${P.chk ? "" : " nochk"}`;
   const on = SHEETS.filter(([k]) => !P.off.includes(k));
   document.getElementById("paper").innerHTML = on.length
-    ? on.map(([k]) => `<section class="sheet" id="s-${k}">${BUILD[k]()}</section>`).join("")
+    ? on.map(([k]) => `<section class="sheet ${P.form}" id="s-${k}">${(P.form === "app" ? APP_BUILD : BUILD)[k]()}</section>`).join("")
     : `<p class="empty">印刷する表を1つ以上選んでください。</p>`;
   document.getElementById("pr").disabled = !on.length;
   scale();
@@ -231,6 +280,10 @@ function scale() {
 }
 
 function setup() {
+  document.querySelectorAll('#form input').forEach(r => {
+    r.checked = r.value === P.form;
+    r.onchange = () => { P.form = r.value; saveP(); render(); };
+  });
   document.querySelectorAll('#mode input').forEach(r => {
     r.checked = r.value === P.mode;
     r.onchange = () => { P.mode = r.value; saveP(); render(); };
