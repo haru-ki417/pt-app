@@ -6,7 +6,7 @@
 :root{
   --paper:#eaf0ed;--ink:#12302a;--sub:#5b6e69;--line:#cbd8d3;--line2:#e2eae6;
   --spruce:#16695a;--tint:#e3efea;--tint2:#f2f7f5;--slate:#5d7088;--slate-t:#e6ebf2;
-  --red:#f15a24;           /* 赤シートで消えるオレンジ。濃い赤（臙脂）は消えにくいので使わない */
+  --red:#ffaa33;           /* 赤シートで消える黄みのオレンジ（実際に印刷して赤シートで消えた色）。赤や濃いオレンジは黒・シアンのインクが混ざって残りやすい */
   --ansc:var(--ink);--bar:var(--spruce);
   --num:"Barlow Condensed","Hiragino Sans","Noto Sans JP",sans-serif;
 }
@@ -179,9 +179,14 @@ col.c-item{width:30%}
 /* 覚え方と図も答えになるので、赤シート用ではオレンジに、書き込み用では消す */
 .m-red .tip li,.m-red .tip li b{color:var(--red)}
 .m-blank .tip{display:none}
-.m-red .ruler td.bar{background:#fde3d6;border-left-color:var(--red);color:var(--red)}
+.m-red .ruler td.bar{background:#fff;border:1.5px solid var(--red);border-left-width:4px;color:var(--red)}
 .m-red .key i{background:var(--red)}
 .m-blank .ruler td.bar{background:none;border-left-color:transparent}
 .m-blank .ruler td.bar b,.m-blank .ruler .key{visibility:hidden}
 .m-blank .ruler td.bar small{visibility:hidden}
 .m-red .ruler .key{visibility:hidden}
+
+/* 赤シート用：答えの下地は白にする。色のついた下地は赤シート越しに暗く見え、オレンジの文字が浮いて読めてしまう */
+.m-red .tip{background:#fff;border:1.5px solid var(--line)}
+.m-red .grp h4{background:#fff;border-bottom:1.5px solid var(--line)}
+.m-red ol.steps li{background:#fff}
