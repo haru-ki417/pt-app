@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>印刷用の暗記表｜理学療法士国家試験 スマホ演習</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eaf0ed">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body class="m-plain">
+<div class="ctrl" id="ctrl">
+  <a class="back" href="./">← アプリに戻る</a>
+  <h1>印刷用の暗記表</h1>
+  <p class="lead">アプリの暗記表を、A4の紙に覚えやすい形でまとめました。紙に印刷するほか、印刷画面で「PDFに保存」を選べばファイルにもできます。</p>
+
+  <fieldset class="seg" id="mode">
+    <legend>答えの見せ方</legend>
+    <label><input type="radio" name="mode" value="plain"><span><b>ふつう</b><small>答えを太字で見せる</small></span></label>
+    <label><input type="radio" name="mode" value="red"><span><b>赤シート用</b><small>答えを黄みのオレンジで印刷。赤シートを重ねると消える</small></span></label>
+    <label><input type="radio" name="mode" value="blank"><span><b>書き込み用</b><small>答えを空欄にして、自分で書いて確かめる</small></span></label>
+  </fieldset>
+
+  <label class="opt"><input type="checkbox" id="chk"><span>行の右に「覚えたか」のチェック欄（□□□）をつける</span></label>
+
+  <fieldset class="sheets" id="sheets">
+    <legend>印刷する表</legend>
+  </fieldset>
+
+  <button class="pr" id="pr" type="button">印刷する／PDFに保存</button>
+  <p class="note">表ごとに新しいページから始まります。iPhone で印刷画面が出ないときは、Safari の共有ボタン →「プリント」を使ってください。赤シート用は、カラー印刷で「インク節約」と「グレースケール」をオフにしてください（黒インクが混ざると消えなくなります）。</p>
+</div>
+
+<main id="paper"></main>
+
+<script src="js/tables.js"></script>
+<script src="js/jpwrap.js"></script>
+<script src="js/print.js"></script>
+</body>
+</html>

@@ -20,6 +20,17 @@ def check(cond, msg):
     print(("  OK  " if cond else "  NG  ") + msg)
     if not cond: failed.append(msg)
 
+# 文字切れ（欄からのはみ出し）と、ことばのまとまりの途中の改行を探す
+LAYOUT = """(sel)=>{const root=document.querySelector(sel),bad=[],mid=[];
+ root.querySelectorAll('td,th,li,p,h2,h3,h4,.gl,td.ax div,.what,.age,label,.sh-sub').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)bad.push('はみ出し:'+e.textContent.trim().slice(0,20))});
+ root.querySelectorAll('.jp:not(.loose)').forEach(s=>{if(s.getClientRects().length>1)bad.push('分断:'+s.textContent)});
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const pe=n.parentNode;if(pe.closest('.jp,script,style'))continue;if(getComputedStyle(pe).writingMode.startsWith('vertical'))continue;
+   const t=n.nodeValue;if(!/[\u3040-\u9fff]/.test(t)||t.trim().length<2)continue;
+   const r=document.createRange();let top=null;
+   for(let i=0;i<t.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const rc=r.getClientRects()[0];if(!rc||!rc.width)continue;if(top!==null&&rc.top>top+3)mid.push(t.slice(Math.max(0,i-4),i)+'｜'+t.slice(i,i+4));top=rc.top;}}
+ return {bad,mid};}"""
+
 def answer_current(page, correct=True):
     """いま表示中の問題に答える（correct=True なら正解を選ぶ）"""
     q = page.evaluate("({a:set[idx].a})")
@@ -146,6 +157,38 @@ with sync_playwright() as p:
     for i in range(7):
         page.click(f"#memo .subtabs button >> nth={i}")
         check(page.locator("#memo .card").count() >= 1, f"暗記表のタブ {i+1} が出る")
+        r = page.evaluate(LAYOUT, "#memo")
+        check(not r["bad"] and not r["mid"], f"暗記表のタブ {i+1} で文字切れ・途中の改行がない " + " ".join(r["bad"][:5] + r["mid"][:5]))
+
+    # 印刷用の暗記表
+    check(page.locator("#memo a.printlink").count() == 1, "暗記表に印刷用へのリンクがある")
+    pp = ctx.new_page(); perr = []
+    pp.on("pageerror", lambda e: perr.append(str(e)))
+    pp.goto(url + "print.html")
+    check(pp.locator("#paper .sheet").count() == 7, "印刷用の暗記表が7枚出る")
+    check(pp.locator(".ruler td.bar").count() == 9, "髄節の物差しに脊髄の反射が9本並ぶ")
+    check(pp.locator(".gantt .gb").count() == pp.evaluate("DEV_RF.length"), "反射の時期の棒がすべて出る")
+    rows = pp.evaluate("ROM.length"); check(pp.locator(".rom td.deg").count() == rows, "ROMがすべての運動で出る")
+    pp.check("#mode input[value=red]")
+    check("m-red" in pp.evaluate("document.body.className"), "赤シート用に切り替えられる")
+    pp.check("#mode input[value=blank]")
+    check(pp.evaluate("getComputedStyle(document.querySelector('.ans')).color") == "rgba(0, 0, 0, 0)", "書き込み用では答えが見えない")
+    pp.uncheck("#sheets input[value=mus]")
+    check(pp.locator("#paper .sheet").count() == 6 and pp.locator("#s-mus").count() == 0, "印刷する表を選べる")
+    pp.reload()
+    check(pp.locator("#paper .sheet").count() == 6 and "m-blank" in pp.evaluate("document.body.className"), "印刷の設定が残る")
+    check(pp.evaluate("localStorage.getItem('ptkokushi_v1')") == page.evaluate("localStorage.getItem('ptkokushi_v1')"), "印刷の設定で成績が変わらない")
+    # 文字切れ・ことばの途中の改行がないか（印刷と同じ A4 の幅で、3つの見せ方×チェック欄あり・なし）
+    pp.check("#sheets input[value=mus]")
+    pp.set_viewport_size({"width": 1000, "height": 1200}); pp.emulate_media(media="print")
+    for mode in ["plain", "red", "blank"]:
+        for chk in [True, False]:
+            pp.evaluate(f"P.mode='{mode}';P.chk={str(chk).lower()};render()")
+            r = pp.evaluate(LAYOUT, "#paper")
+            check(not r["bad"] and not r["mid"], f"印刷（{mode}・チェック欄{'あり' if chk else 'なし'}）で文字切れ・途中の改行がない " + " ".join(r["bad"][:5] + r["mid"][:5]))
+    pp.emulate_media(media="screen")
+    check(not perr, "印刷用の暗記表でエラーが出ない " + "; ".join(perr))
+    pp.close()
 
     # 推定得点
     page.click(".tab[data-v=home]")
