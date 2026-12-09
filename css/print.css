@@ -1,0 +1,192 @@
+/* 印刷用の暗記表（A4）
+   画面では紙のように並べて見せ、印刷では操作部分を消して1表ずつ新しいページから始める。
+   答え（.ans）の見せ方：ふつう＝太字／赤シート用＝オレンジ（赤シートで消える）／書き込み用＝空欄 */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+:root{
+  --paper:#eaf0ed;--ink:#12302a;--sub:#5b6e69;--line:#cbd8d3;--line2:#e2eae6;
+  --spruce:#16695a;--tint:#e3efea;--tint2:#f2f7f5;--slate:#5d7088;--slate-t:#e6ebf2;
+  --red:#f15a24;           /* 赤シートで消えるオレンジ。濃い赤（臙脂）は消えにくいので使わない */
+  --ansc:var(--ink);--bar:var(--spruce);
+  --num:"Barlow Condensed","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;
+  font-size:13.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid #c98a12;outline-offset:2px}
+
+/* ---- 操作部分（画面だけ） ---- */
+.ctrl{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 4px}
+.back{display:inline-block;color:var(--spruce);font-weight:700;font-size:14px;text-decoration:none;padding:6px 0}
+.ctrl h1{font-size:22px;margin:4px 0 4px}
+.lead{margin:0 0 14px;color:var(--sub);font-size:14px}
+fieldset{border:none;margin:0 0 14px;padding:0}
+legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.seg{display:grid;gap:6px}
+.seg label,.sheets label,.opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;border:1.5px solid transparent}
+.seg label:has(input:checked){border-color:var(--spruce)}
+.seg input,.sheets input,.opt input{margin:3px 0 0;accent-color:var(--spruce);width:18px;height:18px;flex:none}
+.seg b{display:block;font-size:15px}.seg small{display:block;color:var(--sub);font-size:12.5px}
+.opt{margin:0 0 14px;font-size:14px}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sheets legend{grid-column:1/-1}
+.sheets label{font-size:13.5px;padding:9px 10px;align-items:center}
+.sheets input{margin:0}
+.pr{display:block;width:100%;min-height:52px;border:none;border-radius:14px;background:var(--spruce);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.pr:disabled{opacity:.4}
+.note{color:var(--sub);font-size:12.5px;margin:8px 0 0}
+.empty{text-align:center;color:var(--sub);padding:40px 16px}
+
+/* ---- 紙 ---- */
+#paper{padding:8px 8px calc(40px + env(safe-area-inset-bottom))}
+.sheet{background:#fff;max-width:210mm;margin:14px auto;padding:13mm 12mm;border-radius:4px;box-shadow:0 1px 2px rgba(18,48,42,.12),0 6px 24px rgba(18,48,42,.08)}
+.sh{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.sh-app{margin:0;font-size:10.5px;color:var(--sub);letter-spacing:.04em}
+.sh h2{margin:0;font-size:22px;line-height:1.3}
+.sh-sub{margin:2px 0 0;font-size:11.5px;color:var(--sub)}
+.tip{background:var(--tint);border-radius:8px;padding:7px 12px 7px 12px;margin:0 0 12px;font-size:12px;display:flex;gap:10px}
+.tip>b{flex:none;color:var(--spruce);font-size:12px;padding-top:1px}
+.tip ul{margin:0;padding-left:1.1em}
+.tip li{margin:1px 0}
+.tip li b{color:var(--ink)}
+h3{font-size:14px;margin:0 0 4px;padding-left:8px;border-left:4px solid var(--spruce);line-height:1.35}
+h3.reg{font-size:16px;margin:14px 0 6px;border-left-width:6px}
+.foot{font-size:11px;color:var(--sub);margin:6px 0 0}
+.blk,.grp{break-inside:avoid;margin-bottom:12px}
+.cols2{columns:2;column-gap:7mm}
+.cols2>*{break-inside:avoid}
+
+/* 表 */
+table.pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+.pt th{font-size:11px;font-weight:600;color:var(--sub);text-align:left;padding:3px 6px;border-bottom:1.5px solid var(--ink)}
+.pt td{padding:4px 6px;border-bottom:1px solid var(--line2);vertical-align:top}
+.pt tbody tr:last-child td{border-bottom-color:var(--line)}
+col.c-chk{width:48px}
+td.chk,th.chk{text-align:right;padding-right:2px;white-space:nowrap}
+th.chk span{font-size:9.5px}
+.chk i,.chk1 i{display:inline-block;width:9px;height:9px;border:1px solid #9aaba5;border-radius:2px;margin-left:3px;vertical-align:-1px}
+td.chk{padding-left:0}
+.nochk .chk,.nochk .chk1{visibility:hidden}
+.nochk col.c-chk{width:0}
+
+/* 答え */
+.ans{font-weight:700;color:var(--ansc)}
+.m-red{--ansc:var(--red);--bar:var(--red)}
+.m-blank .ans,.m-blank .ans *{color:transparent!important}
+.m-blank .ans{border-bottom:1px dotted #8a9a95}
+.m-blank .gb{visibility:hidden}
+
+/* ROM */
+.rom h3{margin-top:2px}
+col.c-mv{width:30%}col.c-deg{width:15%}
+.rom td.mv{font-size:12px}
+.rom td.deg{text-align:right;white-space:nowrap}
+.rom td.deg .num{font-size:17px;line-height:1}
+.rom td.ax{font-size:11px;line-height:1.4;border-left:1px solid var(--line2);vertical-align:middle}
+.axl{display:inline-block;font-size:9px;color:var(--sub);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin:0 4px 0 0;line-height:1.3}
+.ax div+div{margin-top:2px}
+.ax .ans{font-weight:600}
+
+/* 筋 */
+.mus .grp{margin-bottom:7px}
+.mus .pt td{padding:2px 6px}
+.mus h3.reg{margin:6px 0 4px}
+.grp h4{margin:0;padding:2px 8px;background:var(--tint);border-radius:5px 5px 0 0;font-size:13px}
+col.c-mus{width:38%}
+td.mn{font-weight:600}
+td.mn small{display:block;font-size:10px;font-weight:400}
+td.act{font-size:11.5px;line-height:1.45}
+.act .ans{font-weight:600}
+.jt{display:inline-block;font-size:9.5px;font-weight:600;color:var(--sub);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-right:4px;line-height:1.35}
+.m-blank .jt{color:transparent;border-color:transparent}
+
+/* 髄節の物差し */
+.ruler-wrap{margin-bottom:14px}
+table.ruler{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px}
+col.c-seg{width:13%}col.c-km{width:39%}
+.ruler th{font-size:11px;font-weight:600;color:var(--sub);text-align:left;padding:3px 6px;border-bottom:1.5px solid var(--ink)}
+.ruler .key{font-weight:400;margin-left:6px}
+.ruler .key i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 2px 0 6px}
+.key i.deep{background:var(--spruce)}.key i.sup{background:var(--slate)}
+.ruler td,.ruler tbody th{height:26px;padding:2px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ruler tbody th.sg{font-size:17px;font-weight:700;color:var(--ink);text-align:center;padding:0}
+.ruler tr.C th.sg{background:#dcebe5}.ruler tr.T th.sg{background:#eaf1ee}.ruler tr.L th.sg{background:#f3ead7}.ruler tr.S th.sg{background:#ece7f1}
+.ruler td.km{font-size:12px}
+.ruler td.bar{border-left:4px solid;border-radius:0 6px 6px 0;padding:3px 6px;font-size:11px;line-height:1.3;border-bottom:2px solid #fff}
+.ruler td.bar b{display:block;font-weight:700}
+.ruler td.bar small{font-size:10px}
+.ruler td.deep{background:var(--tint);border-left-color:var(--spruce)}
+.ruler td.sup{background:var(--slate-t);border-left-color:var(--slate)}
+.ruler td.lane{border-bottom-color:transparent}
+col.c-rf{width:28%}col.c-sg2{width:20%}col.c-kind{width:18%}
+td.kind{font-size:11px;color:var(--sub)}
+
+/* 脳神経 */
+col.c-loc{width:34px}col.c-cnn{width:26%}
+.cn th.loc{background:var(--tint);color:var(--spruce);font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-bottom:2px solid #fff;vertical-align:middle}
+.cn th.loc span{writing-mode:vertical-rl;letter-spacing:.15em}
+.cn tr.g0 td{border-top:1.5px solid var(--line)}
+td.cnn{font-weight:700}
+.rn{display:inline-block;min-width:1.9em;font-size:15px;color:var(--spruce);font-family:"Times New Roman",serif}
+.cn td{font-size:12px}
+
+/* 発達：階段 */
+ol.steps{list-style:none;margin:4px 0 0;padding:0}
+ol.steps li{display:grid;grid-template-columns:8.5em 1fr auto;align-items:center;gap:8px;margin-left:calc(var(--i) * 3.2%);
+  padding:3px 8px;border-left:3px solid var(--spruce);border-bottom:1px solid var(--line2);background:linear-gradient(90deg,var(--tint2),#fff 70%)}
+.steps .age{font-size:12.5px;white-space:nowrap}
+.steps .what{font-size:12.5px;font-weight:600}
+/* 発達：反射の時期の棒グラフ */
+.gantt{margin-top:6px}
+.gr{display:grid;grid-template-columns:36% 1fr;align-items:center;border-bottom:1px solid var(--line2);min-height:30px}
+.gl{padding:2px 8px 2px 0;font-size:11.5px;line-height:1.3}
+.gl b{display:block;font-weight:600}
+.gl small{font-size:10.5px}
+.gt{position:relative;height:30px;margin-right:22px}
+.gt i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.gr.ax{border-bottom:1.5px solid var(--ink);min-height:18px}
+.gr.ax .gt{height:18px}
+.gr.ax span small{font-family:inherit;font-size:9.5px}
+.gr.ax span{position:absolute;bottom:1px;transform:translateX(-50%);font-family:var(--num);font-size:12px;color:var(--sub);white-space:nowrap}
+
+.gb{position:absolute;top:9px;height:12px;border-radius:6px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--bar) 18%,transparent) 0,var(--bar) var(--f1),var(--bar) var(--f2),color-mix(in srgb,var(--bar) 18%,transparent) 100%)}
+.gb.life{border-radius:6px 0 0 6px}
+.gb.life::after{content:"";position:absolute;right:-9px;top:-3px;border-left:10px solid var(--bar);border-top:9px solid transparent;border-bottom:9px solid transparent}
+
+/* 基準値 */
+col.c-item{width:30%}
+.lab td{font-size:12.5px}
+
+@media (max-width:640px){
+  .sheet{padding:18px 14px;margin:10px auto}
+  .cols2{columns:1}
+  .gr{grid-template-columns:42% 1fr}
+}
+
+/* ---- 印刷 ---- */
+@page{size:A4;margin:11mm 11mm 12mm}
+@media print{
+  body{background:#fff;font-size:10pt}
+  .ctrl{display:none}
+  #paper{padding:0}
+  .sheet{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .cols2{columns:2}
+  .gr{grid-template-columns:36% 1fr}
+  h3,.grp h4,.sh{break-after:avoid}
+  tr,li{break-inside:avoid}
+}
+
+/* 覚え方と図も答えになるので、赤シート用ではオレンジに、書き込み用では消す */
+.m-red .tip li,.m-red .tip li b{color:var(--red)}
+.m-blank .tip{display:none}
+.m-red .ruler td.bar{background:#fde3d6;border-left-color:var(--red);color:var(--red)}
+.m-red .key i{background:var(--red)}
+.m-blank .ruler td.bar{background:none;border-left-color:transparent}
+.m-blank .ruler td.bar b,.m-blank .ruler .key{visibility:hidden}
+.m-blank .ruler td.bar small{visibility:hidden}
+.m-red .ruler .key{visibility:hidden}

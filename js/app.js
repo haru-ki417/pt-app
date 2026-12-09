@@ -387,7 +387,8 @@ function markRev(i,b){const on=toggleMark(REV[i]);b.outerHTML=markBtn(on,`markRe
 let ftab="rom";
 function memo(){
   const T=[["rom","ROM"],["mus","筋"],["ref","反射・髄節"],["cn","脳神経"],["pn","末梢神経"],["dev","発達"],["lab","基準値"]];
-  let h=`<div class="subtabs wrap2">${T.map(([k,n])=>`<button class="${k===ftab?"on":""}" onclick="ftab='${k}';memo()">${n}</button>`).join("")}</div>`;
+  let h=`<a class="printlink" href="print.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg><span>印刷用の暗記表<small>赤シート用・書き込み用にして、紙やPDFで使えます</small></span></a>
+  <div class="subtabs wrap2">${T.map(([k,n])=>`<button class="${k===ftab?"on":""}" onclick="ftab='${k}';memo()">${n}</button>`).join("")}</div>`;
   if(ftab==="rom"){
     const parts=[...new Set(ROM.map(r=>r[0]))];
     h+=parts.map(p=>`<div class="card f"><h3>${p}</h3><div class="tblwrap">${tblHtml(["運動","参考可動域","基本軸","移動軸"],ROM.filter(r=>r[0]===p).map(r=>[r[1],`<b>${r[2]}°</b>`,r[3],r[4]]))}</div></div>`).join("");
@@ -403,7 +404,7 @@ function memo(){
     h+=`<div class="card f"><h3>末梢神経の障害と所見</h3>${tblHtml(["所見","神経"],PN_SIGN)}</div>`;
   }else if(ftab==="dev"){
     h+=`<div class="card f"><h3>粗大運動の発達の目安</h3>${tblHtml(["できること","時期"],DEV)}</div>
-    <div class="card f"><h3>反射・反応</h3>${tblHtml(["反射・反応","出現〜消失の目安"],[["モロー反射","出生時〜4〜6か月"],["手掌把握反射","出生時〜4〜6か月"],["足底把握反射","出生時〜9〜12か月"],["非対称性緊張性頸反射（ATNR）","出生時〜4〜6か月"],["対称性緊張性頸反射（STNR）","4〜6か月〜8〜12か月"],["ランドウ反応","6か月ごろ〜2歳ごろ"],["パラシュート反応（前方）","6〜7か月〜生涯"],["パラシュート反応（側方・後方）","7〜8か月・9〜10か月〜生涯"],["傾斜反応（座位）","7〜8か月〜生涯"]])}<p class="small" style="margin-top:6px">時期は教科書により少し異なる。</p></div>`;
+    <div class="card f"><h3>反射・反応</h3>${tblHtml(["反射・反応","出現〜消失の目安"],DEV_RF.map(r=>[r[0],r[5]]))}<p class="small" style="margin-top:6px">時期は教科書により少し異なる。</p></div>`;
   }else{
     h+=`<div class="card f"><h3>成人の基準値・判定の目安</h3>${tblHtml(["項目","目安"],LAB)}</div><p class="small">施設・学会により基準は少し異なる。</p>`;
   }

@@ -197,6 +197,10 @@ sub,sup{font-size:.72em}
 .subtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .subtabs.wrap2{flex-wrap:wrap}.subtabs.wrap2 button{flex:1 0 22%}
 
+.printlink{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.printlink svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--spruce);stroke-width:1.9;stroke-linejoin:round}
+.printlink small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+
 /* ---- 設定 ---- */
 input[type=date],textarea{width:100%;padding:10px 12px;border-radius:12px;border:1.4px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;font-family:inherit}
 textarea{margin:8px 0;font-size:12px;word-break:break-all}

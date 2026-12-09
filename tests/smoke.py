@@ -147,6 +147,27 @@ with sync_playwright() as p:
         page.click(f"#memo .subtabs button >> nth={i}")
         check(page.locator("#memo .card").count() >= 1, f"暗記表のタブ {i+1} が出る")
 
+    # 印刷用の暗記表
+    check(page.locator("#memo a.printlink").count() == 1, "暗記表に印刷用へのリンクがある")
+    pp = ctx.new_page(); perr = []
+    pp.on("pageerror", lambda e: perr.append(str(e)))
+    pp.goto(url + "print.html")
+    check(pp.locator("#paper .sheet").count() == 7, "印刷用の暗記表が7枚出る")
+    check(pp.locator(".ruler td.bar").count() == 9, "髄節の物差しに脊髄の反射が9本並ぶ")
+    check(pp.locator(".gantt .gb").count() == pp.evaluate("DEV_RF.length"), "反射の時期の棒がすべて出る")
+    rows = pp.evaluate("ROM.length"); check(pp.locator(".rom td.deg").count() == rows, "ROMがすべての運動で出る")
+    pp.check("#mode input[value=red]")
+    check("m-red" in pp.evaluate("document.body.className"), "赤シート用に切り替えられる")
+    pp.check("#mode input[value=blank]")
+    check(pp.evaluate("getComputedStyle(document.querySelector('.ans')).color") == "rgba(0, 0, 0, 0)", "書き込み用では答えが見えない")
+    pp.uncheck("#sheets input[value=mus]")
+    check(pp.locator("#paper .sheet").count() == 6 and pp.locator("#s-mus").count() == 0, "印刷する表を選べる")
+    pp.reload()
+    check(pp.locator("#paper .sheet").count() == 6 and "m-blank" in pp.evaluate("document.body.className"), "印刷の設定が残る")
+    check(pp.evaluate("localStorage.getItem('ptkokushi_v1')") == page.evaluate("localStorage.getItem('ptkokushi_v1')"), "印刷の設定で成績が変わらない")
+    check(not perr, "印刷用の暗記表でエラーが出ない " + "; ".join(perr))
+    pp.close()
+
     # 推定得点
     page.click(".tab[data-v=home]")
     check("/280" in page.inner_text("#home") or "あと" in page.inner_text("#home"), "推定得点（280点満点）か、あと何問かが出る")
