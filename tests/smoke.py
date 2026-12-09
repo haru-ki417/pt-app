@@ -181,11 +181,14 @@ with sync_playwright() as p:
     # 文字切れ・ことばの途中の改行がないか（印刷と同じ A4 の幅で、3つの見せ方×チェック欄あり・なし）
     pp.check("#sheets input[value=mus]")
     pp.set_viewport_size({"width": 1000, "height": 1200}); pp.emulate_media(media="print")
-    for mode in ["plain", "red", "blank"]:
-        for chk in [True, False]:
-            pp.evaluate(f"P.mode='{mode}';P.chk={str(chk).lower()};render()")
-            r = pp.evaluate(LAYOUT, "#paper")
-            check(not r["bad"] and not r["mid"], f"印刷（{mode}・チェック欄{'あり' if chk else 'なし'}）で文字切れ・途中の改行がない " + " ".join(r["bad"][:5] + r["mid"][:5]))
+    for form in ["study", "app"]:
+        for mode in ["plain", "red", "blank"]:
+            for chk in [True, False]:
+                pp.evaluate(f"P.form='{form}';P.mode='{mode}';P.chk={str(chk).lower()};render()")
+                r = pp.evaluate(LAYOUT, "#paper")
+                check(not r["bad"] and not r["mid"], f"印刷（{form}・{mode}・チェック欄{'あり' if chk else 'なし'}）で文字切れ・途中の改行がない " + " ".join(r["bad"][:5] + r["mid"][:5]))
+    check(pp.locator("#paper .sheet.app").count() == 7 and pp.locator("#paper .app td").count() > 300, "アプリと同じ形でも7枚の表が出る")
+    pp.evaluate("P.form='study';render()")
     pp.emulate_media(media="screen")
     check(not perr, "印刷用の暗記表でエラーが出ない " + "; ".join(perr))
     pp.close()
