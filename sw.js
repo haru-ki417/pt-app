@@ -5,7 +5,7 @@ const CACHE = "ptkokushi-v6";
 const FILES = [
   "./", "./index.html", "./print.html", "./manifest.webmanifest", "./css/style.css", "./css/print.css", "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2",
   "./js/topics.js", "./js/tables.js", "./js/figures.js", "./js/drills.js",
-  "./js/q_base1.js", "./js/q_base2.js", "./js/q_pt.js", "./js/q_case.js", "./js/q_add_anat.js", "./js/q_add_phys.js", "./js/q_add_kine.js", "./js/q_add_misc.js", "./js/q_add_clin1.js", "./js/q_add_clin2.js", "./js/q_add_evtx.js", "./js/q_add_pt2.js", "./js/q_case2.js", "./js/q_case3.js", "./js/q_add_final.js", "./js/q_add_two.js", "./js/q_fig.js", "./js/app.js", "./js/print.js",
+  "./js/q_base1.js", "./js/q_base2.js", "./js/q_pt.js", "./js/q_case.js", "./js/q_add_anat.js", "./js/q_add_phys.js", "./js/q_add_kine.js", "./js/q_add_misc.js", "./js/q_add_clin1.js", "./js/q_add_clin2.js", "./js/q_add_evtx.js", "./js/q_add_pt2.js", "./js/q_case2.js", "./js/q_case3.js", "./js/q_add_final.js", "./js/q_add_two.js", "./js/q_fig.js", "./js/jpwrap.js", "./js/app.js", "./js/print.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"
 ];
 

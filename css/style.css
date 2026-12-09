@@ -23,6 +23,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:0}
 .wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .hide{display:none}
+/* ことばのまとまり（jpwrap.js）の途中では改行しない。欄に入らないものだけ折り返す */
+.jp{white-space:nowrap}.jp.loose{white-space:normal}
 
 /* ---- 上の帯と、下のナビゲーション ---- */
 .appbar{display:flex;align-items:center;gap:8px;padding:4px 0 10px}

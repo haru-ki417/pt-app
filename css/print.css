@@ -13,7 +13,10 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;
-  font-size:13.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  font-size:13.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-break:strict}
+/* ことばのまとまり（jpwrap.js）の途中では改行しない。欄に入らないものだけ折り返す */
+.jp{white-space:nowrap}.jp.loose{white-space:normal}
+p,li,h2,h3,.sh-sub{text-wrap:pretty}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 button,input{font-family:inherit}
 :focus-visible{outline:3px solid #c98a12;outline-offset:2px}
@@ -42,7 +45,7 @@ legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
 
 /* ---- 紙 ---- */
 #paper{padding:8px 8px calc(40px + env(safe-area-inset-bottom))}
-.sheet{background:#fff;max-width:210mm;margin:14px auto;padding:13mm 12mm;border-radius:4px;box-shadow:0 1px 2px rgba(18,48,42,.12),0 6px 24px rgba(18,48,42,.08)}
+.sheet{background:#fff;width:210mm;zoom:var(--z,1);font-size:10pt;margin:14px auto;padding:12mm 12mm;border-radius:4px;box-shadow:0 1px 2px rgba(18,48,42,.12),0 6px 24px rgba(18,48,42,.08)}
 .sh{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
 .sh-app{margin:0;font-size:10.5px;color:var(--sub);letter-spacing:.04em}
 .sh h2{margin:0;font-size:22px;line-height:1.3}
@@ -55,7 +58,7 @@ legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
 h3{font-size:14px;margin:0 0 4px;padding-left:8px;border-left:4px solid var(--spruce);line-height:1.35}
 h3.reg{font-size:16px;margin:14px 0 6px;border-left-width:6px}
 .foot{font-size:11px;color:var(--sub);margin:6px 0 0}
-.blk,.grp{break-inside:avoid;margin-bottom:12px}
+.blk,.grp,.tip{break-inside:avoid;margin-bottom:12px}
 .cols2{columns:2;column-gap:7mm}
 .cols2>*{break-inside:avoid}
 
@@ -69,8 +72,6 @@ td.chk,th.chk{text-align:right;padding-right:2px;white-space:nowrap}
 th.chk span{font-size:9.5px}
 .chk i,.chk1 i{display:inline-block;width:9px;height:9px;border:1px solid #9aaba5;border-radius:2px;margin-left:3px;vertical-align:-1px}
 td.chk{padding-left:0}
-.nochk .chk,.nochk .chk1{visibility:hidden}
-.nochk col.c-chk{width:0}
 
 /* 答え */
 .ans{font-weight:700;color:var(--ansc)}
@@ -135,7 +136,7 @@ td.cnn{font-weight:700}
 
 /* 発達：階段 */
 ol.steps{list-style:none;margin:4px 0 0;padding:0}
-ol.steps li{display:grid;grid-template-columns:8.5em 1fr auto;align-items:center;gap:8px;margin-left:calc(var(--i) * 3.2%);
+ol.steps li{display:grid;grid-template-columns:8.5em 1fr auto;min-height:24px;align-items:center;gap:8px;margin-left:calc(var(--i) * 3.2%);
   padding:3px 8px;border-left:3px solid var(--spruce);border-bottom:1px solid var(--line2);background:linear-gradient(90deg,var(--tint2),#fff 70%)}
 .steps .age{font-size:12.5px;white-space:nowrap}
 .steps .what{font-size:12.5px;font-weight:600}
@@ -161,22 +162,16 @@ ol.steps li{display:grid;grid-template-columns:8.5em 1fr auto;align-items:center
 col.c-item{width:30%}
 .lab td{font-size:12.5px}
 
-@media (max-width:640px){
-  .sheet{padding:18px 14px;margin:10px auto}
-  .cols2{columns:1}
-  .gr{grid-template-columns:42% 1fr}
-}
+
 
 /* ---- 印刷 ---- */
-@page{size:A4;margin:11mm 11mm 12mm}
+@page{size:A4;margin:11mm 12mm 12mm}
 @media print{
-  body{background:#fff;font-size:10pt}
+  body{background:#fff}
   .ctrl{display:none}
   #paper{padding:0}
-  .sheet{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page}
+  .sheet{width:auto;zoom:1;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page}
   .sheet:last-child{break-after:auto}
-  .cols2{columns:2}
-  .gr{grid-template-columns:36% 1fr}
   h3,.grp h4,.sh{break-after:avoid}
   tr,li{break-inside:avoid}
 }

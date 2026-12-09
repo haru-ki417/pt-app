@@ -409,6 +409,7 @@ function memo(){
     h+=`<div class="card f"><h3>成人の基準値・判定の目安</h3>${tblHtml(["項目","目安"],LAB)}</div><p class="small">施設・学会により基準は少し異なる。</p>`;
   }
   $("memo").innerHTML=h;
+  JPW.wrap($("memo"));
 }
 
 // ---------- 設定・引き継ぎ ----------

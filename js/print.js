@@ -11,8 +11,13 @@ try { Object.assign(P, JSON.parse(localStorage.getItem(PKEY) || "{}")); } catch 
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
 
 const A = t => `<span class="ans">${t}</span>`;
-const CK = `<td class="chk" aria-hidden="true"><i></i><i></i><i></i></td>`;
-const CKH = `<th class="chk"><span>覚えた</span></th>`;
+// チェック欄。つけないときは列ごと出さない（幅0の列に□がはみ出さないように）
+let CK = "", CKH = "", CKC = "";
+const setChk = on => {
+  CK = on ? `<td class="chk" aria-hidden="true"><i></i><i></i><i></i></td>` : "";
+  CKH = on ? `<th class="chk"><span>覚えた</span></th>` : "";
+  CKC = on ? `<col class="c-chk">` : "";
+};
 const tip = items => `<aside class="tip"><b>覚え方</b><ul>${items.map(t => `<li>${t}</li>`).join("")}</ul></aside>`;
 const head = (k, sub) => {
   const name = SHEETS.find(s => s[0] === k)[1];
@@ -41,7 +46,7 @@ function sheetRom() {
         `<td class="ax" rowspan="${span}"><div><span class="axl">基本軸</span>${A(r[3])}</div><div><span class="axl">移動軸</span>${A(r[4])}</div></td>`;
       body += `<tr><td class="mv">${r[1]}</td><td class="deg">${A(`<span class="num">${r[2]}</span>°`)}</td>${axes}${CK}</tr>`;
     });
-    h += `<div class="blk"><h3>${p}</h3><table class="pt"><colgroup><col class="c-mv"><col class="c-deg"><col><col class="c-chk"></colgroup>
+    h += `<div class="blk"><h3>${p}</h3><table class="pt"><colgroup><col class="c-mv"><col class="c-deg"><col>${CKC}</colgroup>
       <thead><tr><th>運動</th><th>角度</th><th>軸</th>${CKH}</tr></thead><tbody>${body}</tbody></table></div>`;
   });
   return h + `</div>`;
@@ -77,7 +82,7 @@ function sheetMus() {
   [["ue", "上肢"], ["le", "下肢"], ["tr", "体幹"]].forEach(([r, n]) => {
     h += `<h3 class="reg">${n}</h3><div class="cols2 mus">`;
     musGroups(r).forEach(([nv, ms]) => {
-      h += `<div class="grp"><h4>${A(nv)}</h4><table class="pt"><colgroup><col class="c-mus"><col><col class="c-chk"></colgroup><tbody>${ms.map(m =>
+      h += `<div class="grp"><h4>${A(nv)}</h4><table class="pt"><colgroup><col class="c-mus"><col>${CKC}</colgroup><tbody>${ms.map(m =>
         `<tr><td class="mn">${m.n}${m.nv2 ? `<small>${A("＋" + m.nv2.join("・"))}</small>` : ""}</td><td class="act">${A(actText(m.act))}</td>${CK}</tr>`).join("")}</tbody></table></div>`;
     });
     h += `</div>`;
@@ -127,7 +132,7 @@ function sheetSeg() {
   h += `<div class="ruler-wrap"><table class="ruler"><colgroup><col class="c-seg"><col class="c-km">${"<col>".repeat(n)}</colgroup>
     <thead><tr><th>髄節</th><th>キーマッスル（ISNCSCI）</th><th colspan="${n}">反射 <span class="key"><i class="deep"></i>深部腱反射 <i class="sup"></i>表在反射</span></th></tr></thead><tbody>${rows}</tbody></table>
     ${jaw ? `<p class="foot">脊髄より上：${jaw[0]}は${A(jaw[1])}。</p>` : ""}</div>`;
-  h += `<div class="blk"><h3>反射の一覧</h3><table class="pt"><colgroup><col class="c-rf"><col class="c-sg2"><col><col class="c-kind"><col class="c-chk"></colgroup>
+  h += `<div class="blk"><h3>反射の一覧</h3><table class="pt"><colgroup><col class="c-rf"><col class="c-sg2"><col><col class="c-kind">${CKC}</colgroup>
     <thead><tr><th>反射</th><th>髄節</th><th>末梢神経</th><th>種類</th>${CKH}</tr></thead><tbody>${REFLEX.map(r =>
       `<tr><td>${r[0]}</td><td>${A(r[1])}</td><td>${A(r[2])}</td><td class="kind">${r[3]}</td>${CK}</tr>`).join("")}</tbody></table></div>`;
   return h;
@@ -149,7 +154,7 @@ function sheetCn() {
     rows += `<tr class="${k === 0 ? "g0" : ""}">${k === 0 ? `<th class="loc" rowspan="${ids.length}"><span>${g}</span></th>` : ""}
       <td class="cnn"><span class="rn">${num}</span>${name}</td><td>${A(fn.join("<br>"))}</td>${CK}</tr>`;
   }));
-  h += `<table class="pt cn"><colgroup><col class="c-loc"><col class="c-cnn"><col><col class="c-chk"></colgroup>
+  h += `<table class="pt cn"><colgroup><col class="c-loc"><col class="c-cnn"><col>${CKC}</colgroup>
     <thead><tr><th>核</th><th>脳神経</th><th>はたらき</th>${CKH}</tr></thead><tbody>${rows}</tbody></table>
     <p class="foot">Ⅺ 副神経は延髄のほか頸髄からも出ます。</p>`;
   return h;
@@ -166,7 +171,7 @@ function sheetPn() {
     "手の形は3つで1組：<b>下垂手＝橈骨神経、猿手＝正中神経、鷲手＝尺骨神経</b>。",
     "圧迫されやすい場所も神経ごとに：手根管＝正中神経、肘部管・ギヨン管＝尺骨神経、腓骨頭＝総腓骨神経、足根管＝脛骨神経。"
   ]);
-  h += `<div class="cols2">${keys.map(k => `<div class="grp"><h4>${A(k)}</h4><table class="pt"><colgroup><col><col class="c-chk"></colgroup><tbody>${g[k].map(s => `<tr><td>${s}</td>${CK}</tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+  h += `<div class="cols2">${keys.map(k => `<div class="grp"><h4>${A(k)}</h4><table class="pt"><colgroup><col>${CKC}</colgroup><tbody>${g[k].map(s => `<tr><td>${s}</td>${CK}</tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
   return h;
 }
 
@@ -179,7 +184,7 @@ function sheetDev() {
     "パラシュート反応は<b>前方→側方→後方</b>の順に出て、生涯残ります。"
   ]);
   h += `<div class="blk"><h3>粗大運動の発達</h3><ol class="steps">${DEV.map((d, i) =>
-    `<li style="--i:${i}"><span class="age">${A(d[1])}</span><span class="what">${d[0]}</span>${`<span class="chk1" aria-hidden="true"><i></i><i></i><i></i></span>`}</li>`).join("")}</ol></div>`;
+    `<li style="--i:${i}"><span class="age">${A(d[1])}</span><span class="what">${d[0]}</span>${(P.chk ? `<span class="chk1" aria-hidden="true"><i></i><i></i><i></i></span>` : "")}</li>`).join("")}</ol></div>`;
   const MAX = 24, x = m => (Math.min(m, MAX) / MAX * 100).toFixed(2);
   const ticks = [0, 3, 6, 9, 12, 15, 18, 21, 24];
   const rowsH = DEV_RF.map(([n, s1, s2, e1, e2, lab]) => {
@@ -201,7 +206,7 @@ function sheetLab() {
     "呼吸不全は <b>PaO₂ 60 Torr 以下</b>。SpO₂ では<b>90%未満</b>がおよその目安です。",
     "換気障害は2つの数字で：<b>1秒率70%未満＝閉塞性</b>、<b>%肺活量80%未満＝拘束性</b>。"
   ]);
-  h += `<table class="pt lab"><colgroup><col class="c-item"><col><col class="c-chk"></colgroup><thead><tr><th>項目</th><th>目安</th>${CKH}</tr></thead><tbody>${LAB.map(r =>
+  h += `<table class="pt lab"><colgroup><col class="c-item"><col>${CKC}</colgroup><thead><tr><th>項目</th><th>目安</th>${CKH}</tr></thead><tbody>${LAB.map(r =>
     `<tr><td>${r[0]}</td><td>${A(r[1])}</td>${CK}</tr>`).join("")}</tbody></table><p class="foot">施設・学会により基準は少し異なります。</p>`;
   return h;
 }
@@ -209,12 +214,20 @@ function sheetLab() {
 const BUILD = { rom: sheetRom, mus: sheetMus, seg: sheetSeg, cn: sheetCn, pn: sheetPn, dev: sheetDev, lab: sheetLab };
 
 function render() {
+  setChk(P.chk);
   document.body.className = `m-${P.mode}${P.chk ? "" : " nochk"}`;
   const on = SHEETS.filter(([k]) => !P.off.includes(k));
   document.getElementById("paper").innerHTML = on.length
     ? on.map(([k]) => `<section class="sheet" id="s-${k}">${BUILD[k]()}</section>`).join("")
     : `<p class="empty">印刷する表を1つ以上選んでください。</p>`;
   document.getElementById("pr").disabled = !on.length;
+  scale();
+  JPW.wrap(document.getElementById("paper"));
+}
+// 画面では A4 の幅のまま並べて縮小表示する。印刷と同じ位置で改行されるので、見たままに印刷できる
+function scale() {
+  const mm = 96 / 25.4, z = Math.min(1, (document.documentElement.clientWidth - 16) / (210 * mm));
+  document.documentElement.style.setProperty("--z", z.toFixed(4));
 }
 
 function setup() {
@@ -230,6 +243,7 @@ function setup() {
     P.off = [...box.querySelectorAll("input")].filter(x => !x.checked).map(x => x.value); saveP(); render();
   });
   document.getElementById("pr").onclick = () => window.print();
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(scale, 150); });
   render();
 }
 setup();
