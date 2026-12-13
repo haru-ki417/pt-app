@@ -1,7 +1,7 @@
 // オフラインで使うためのサービスワーカー
 // まず保存してある版を表示し、つながっていれば裏で最新版を取りに行く（次に開いたときに新しい版になる）
 // 問題を更新したら CACHE の番号を上げる（v1 → v2）
-const CACHE = "ptkokushi-v8";
+const CACHE = "ptkokushi-v9";
 const FILES = [
   "./css/theme.css", "./css/wide.css", "./js/keys.js", "./img/arc-dark.svg", "./img/arc.svg",
   "./", "./index.html", "./print.html", "./manifest.webmanifest", "./css/style.css", "./css/print.css", "./fonts/barlow-condensed-600.woff2", "./fonts/barlow-condensed-700.woff2",
